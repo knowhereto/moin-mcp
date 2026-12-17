@@ -201,7 +201,7 @@ The Hub's "Gesprächsführung": the messages around the AI answers. Staged like 
 
 Text variants are only possible on `not_understood`, `unhappy_path` and `thanks`. Quick reply targets must be existing topics, forms or smalltalk intents of the bot — reuse the targets `basic_cx_get` shows.
 
-## Forms — `form_list`, `form_get`, `form_create`, `form_update`, `form_step_*`, `form_changelog`
+## Forms — `form_list`, `form_get`, `form_create`, `form_update`, `form_step_*`, `form_changelog`, `form_restore`
 
 A form (Hub: "Formulare") is a guided conversation: the bot asks for data step by step, stores each answer in a variable and ends with a completion, for example an email to the customer's team. Use one when a request needs fixed data before anyone can act on it (callback, complaint, appointment request, lead), not for questions an AI agent answers from knowledge. Forms are staged like all content: edits land on staging and go live with the content deployment in the Hub.
 
@@ -234,7 +234,9 @@ Steps of other kinds built in the Hub (file upload, slider, rating) appear in `f
    - `form_update` covers the name, the first step, the completion texts, the email notification (`notification: "<alias>"`, or `null` for off) and the cancel texts.
 4. Every write answers with the new state, like `form_get`, plus `warnings` (for example a step no path reaches). Fix what they name before you report done.
 
-**Changelog.** Every write stores the saved form as a version in the form's changelog, the same history the Hub's form editor shows (comment `MCP: <tool> (<step>)`). `form_changelog` lists the versions, from the Hub and from these tools, with time, user and comment; with `entryId` it returns the form as it was in that version. Use it to answer "what changed" or to look up an earlier wording. There is no restore tool: an older version is restored in the Hub (form editor, changelog), or you rebuild the difference with the step tools. Renaming a form writes no version.
+**Changelog.** Every write stores the saved form as a version in the form's changelog, the same history the Hub's form editor shows (comment `MCP: <tool> (<step>)`). `form_changelog` lists the versions, from the Hub and from these tools, with time, user and comment; with `entryId` it returns the form as it was in that version. Use it to answer "what changed" or to look up an earlier wording. Renaming a form writes no version.
+
+`form_restore` brings the form back to one of these versions: steps, texts, links, completion and cancel message become what the version held, and steps added since are removed. Before you restore, read the version (`form_changelog` with `entryId`) and tell the user what will change. A restore is stored as a new version itself, so it is undone by restoring the entry before it. Like every form write it changes staging only.
 5. Test in the Hub preview of the staging bot: open the chat and trigger the form. `ai_playground_test` does not run forms.
 
 **Writing good forms.**

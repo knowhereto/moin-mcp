@@ -14,7 +14,7 @@ claude plugin install moin-ai@moin-ai
 
 ## What the assistant can do
 
-Inspect a bot's channels, languages, agents and knowledge; create and edit knowledge documents; attach websites and PDFs as knowledge resources; create AI agents and write their custom instructions; register webhooks and attach them as AI actions; test answers in the playground and correct a wrong intent match or a weak answer through the feedback tools.
+Inspect a bot's channels, languages, agents and knowledge; create and edit knowledge documents; attach websites and PDFs as knowledge resources; create AI agents and write their custom instructions; register webhooks and attach them as AI actions; design forms that collect data step by step and notify the team by email; test answers in the playground and correct a wrong intent match or a weak answer through the feedback tools.
 
 **Every write operation is confined to the staging environment.** There is no publish-to-live path in this plugin by design — changes become effective in production only through the content deployment in the moinAI Hub. Read access to the live configuration is unrestricted.
 

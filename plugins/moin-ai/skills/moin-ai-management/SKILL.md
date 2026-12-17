@@ -1,6 +1,6 @@
 ---
 name: moin-ai-management
-description: Manage a moinAI chatbot through the moinAI MCP server — create and configure AI agents, attach knowledge resources and webhook actions, build answer templates (product/event sliders), set up the channel use case, markdown, the website widget design and avatar, and the basic conversation elements (greeting, not understood, happy/unhappy path), build a complete sales demo bot for a prospect's website, test conversations in the playground, and tune agent behaviour. Use when the user asks to create a demo ("Erstelle mir die Demo für …", "Demo-Bot für …"), or when the user wants to build, configure, test, or debug a moinAI bot, mentions "moinAI", "moin.ai", "KI Agent", webhook integrations for their chatbot, asks why their bot answers (or doesn't answer) a certain way, asks about the moinAI website widget's JavaScript API, or is trying to connect an assistant to their moinAI bot in the first place.
+description: Manage a moinAI chatbot through the moinAI MCP server — create and configure AI agents, attach knowledge resources and webhook actions, build answer templates (product/event sliders), set up the channel use case, markdown, the website widget design and avatar, and the basic conversation elements (greeting, not understood, happy/unhappy path), design and edit forms (guided step-by-step data collection with email notification), build a complete sales demo bot for a prospect's website, test conversations in the playground, and tune agent behaviour. Use when the user asks to create a demo ("Erstelle mir die Demo für …", "Demo-Bot für …"), or when the user wants to build, configure, test, or debug a moinAI bot, mentions "moinAI", "moin.ai", "KI Agent", webhook integrations for their chatbot, forms ("Formular", callback or lead forms), asks why their bot answers (or doesn't answer) a certain way, asks about the moinAI website widget's JavaScript API, or is trying to connect an assistant to their moinAI bot in the first place.
 ---
 
 # moinAI Bot Management
@@ -200,6 +200,52 @@ The Hub's "Gesprächsführung": the messages around the AI answers. Staged like 
 - **Handover.** Offer it in not understood, on the unhappy path, and after topics where a human should take over; live chat first, a callback/e-mail request second.
 
 Text variants are only possible on `not_understood`, `unhappy_path` and `thanks`. Quick reply targets must be existing topics, forms or smalltalk intents of the bot — reuse the targets `basic_cx_get` shows.
+
+## Forms — `form_list`, `form_get`, `form_create`, `form_update`, `form_step_*`
+
+A form (Hub: "Formulare") is a guided conversation: the bot asks for data step by step, stores each answer in a variable and ends with a completion, for example an email to the customer's team. Use one when a request needs fixed data before anyone can act on it (callback, complaint, appointment request, lead), not for questions an AI agent answers from knowledge. Forms are staged like all content: edits land on staging and go live with the content deployment in the Hub.
+
+**Model.** A form has a first step (`start`), steps, a completion and a cancel message. Every step leads somewhere: `next` is another step's id or `completion` (the form ends). Choice and yes/no steps can lead elsewhere per answer (`choices[].next`), condition steps per condition (`conditions[].next`), which is how forms branch. Forms only lead forward: a link back to an earlier step is refused, because the bot cannot save loops.
+
+| `kind` | Asks | Notes |
+|---|---|---|
+| `text` | a free-text answer | name, order number, description |
+| `email` | an email address | checked; `invalidText` is the reply to an input that is no email address (required) |
+| `validated` | an input that must pass a check | `validation`: `phone`, `zipcode`, `number`, `date`, `url`, `iban`, `licenceplate`, or a custom RegExp of the bot (`form_list` lists them under `validations`); `invalidText` is required |
+| `choice` | one of 2–10 buttons | each answer can lead to its own step |
+| `yes_no` | yes or no | labels default to Ja/Nein in the channel language; each answer can lead elsewhere |
+| `condition` | nothing | leads on by the first of 1–10 `conditions` that holds; see below |
+| `message` | nothing | one or more texts; optionally calls a webhook (`webhook_list`) and sends `textsAfterWebhook` with its result |
+
+Steps of other kinds built in the Hub (file upload, slider, rating) appear in `form_get` with `editable: false`. Leave them as they are and point the user to the Hub for them.
+
+**Conditions.** A condition step asks nothing and decides where the form goes on. Each condition checks a `variable` (the answer of an earlier step) or a `context` (any other context name, for example one a webhook sets) with an `operator`: `eq`, `lt`, `gt`, `lte`, `gte` with a `value`, or `exists` / `not_false` without one. The conditions are checked in order and the first that holds decides.
+- **If no condition holds, the bot cancels the form.** End every condition step with a catch-all, for example `exists` on a variable that every path to this step has set.
+- Choice and yes/no answers are stored as the answer's label ("Ja", "Gepäck"), so compare with the label. Numbers compare as numbers.
+- Put the narrow condition first: `gte 5` before `exists`.
+
+**Workflow.**
+1. `form_list` shows the forms and the email aliases a completion can notify (`default` = the bot's standard recipients).
+2. A new form in one call: `form_create` with all `steps` in order (each with a `key` other steps of the call can point to), the `completion` and the `cancel` texts. Steps run in list order unless `next` / `choices[].next` say otherwise.
+3. To change a form, read it with `form_get` first. Step ids come from there.
+   - `form_step_add` inserts after a step (`after: "start"` = first step). After a choice, yes/no or condition step, `afterChoice` (1-based) says which answer or condition it follows.
+   - `form_step_update` changes texts, the variable or answers. Labels on all `choices` replace the answer list: an answer whose label stays keeps its link, renamed answers keep theirs by position, new answers lead to `completion` unless they carry a `next`. Choices without labels only move links. `conditions` work the same way: with an operator on each they replace the list (a condition that stays keeps its link), with `next` only they move links.
+   - `form_step_remove` takes a step out and reconnects what led to it. A step whose answers lead apart is refused: point the answers to one step first.
+   - `form_update` covers the name, the first step, the completion texts, the email notification (`notification: "<alias>"`, or `null` for off) and the cancel texts.
+4. Every write answers with the new state, like `form_get`, plus `warnings` (for example a step no path reaches). Fix what they name before you report done.
+5. Test in the Hub preview of the staging bot: open the chat and trigger the form. `ai_playground_test` does not run forms.
+
+**Writing good forms.**
+- Ask one thing per step and say why you need it when that is not obvious. Keep forms short; every extra step loses people.
+- Variables are stored as `user_<variable>`. Use `{{user_<variable>}}` in later texts, for example to confirm the email address in the completion. Choose meaningful names (`order_number`, not `text3`); they also show up in the notification email and the conversation data.
+- Close with a completion text that says what happens next and when.
+- Write the questions as the bot speaks (du, unless the customer uses Sie).
+
+**Limits.**
+- The only completion action that can be set here is the email notification. Recipients and aliases are managed in the Hub (Settings → Notifications). Live chat handover at the end of a form is also set up in the Hub. For a form that ends in a handover, the steps can still be edited, but its completion is left alone and `form_update` refuses to change it.
+- Forms are not deleted here. Deleting removes the form on live at once and breaks quick replies that point to it, so it stays in the Hub.
+- A bot with several channels keeps one copy of the form per channel. Pass `channelId` to edit another channel's copy. "No own copy" means the form has to be opened for that channel in the Hub once.
+- To start a form from the conversation, add a quick reply to it, for example in `not_understood` via `basic_cx_update`. Switching a form on for phone calls is done in the Hub (Voice settings). Forms with `validated` or `condition` steps do not run on the phone yet; the Hub shows that per form.
 
 ## Building a sales demo — "Erstelle mir die Demo für XY"
 

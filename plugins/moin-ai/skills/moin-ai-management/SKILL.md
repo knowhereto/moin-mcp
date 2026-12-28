@@ -249,7 +249,7 @@ Steps of other kinds built in the Hub (file upload, slider, rating) appear in `f
 - The only completion action that can be set here is the email notification. Recipients and aliases are managed in the Hub (Settings → Notifications). Live chat handover at the end of a form is also set up in the Hub. For a form that ends in a handover, the steps can still be edited, but its completion is left alone and `form_update` refuses to change it.
 - Forms are not deleted here. Deleting removes the form on live at once and breaks quick replies that point to it, so it stays in the Hub.
 - A bot with several channels keeps one copy of the form per channel. Pass `channelId` to edit another channel's copy. "No own copy" means the form has to be opened for that channel in the Hub once.
-- To start a form from the conversation, add a quick reply to it, for example in `not_understood` via `basic_cx_update`. Switching a form on for phone calls is done in the Hub (Voice settings). Forms with `validated` or `condition` steps do not run on the phone yet; the Hub shows that per form.
+- To start a form from the conversation, add a quick reply to it, for example in `not_understood` via `basic_cx_update`. Switching a form on for phone calls is done in the Hub (Voice settings). All step kinds above run on the phone, except `validated` steps that use a custom RegExp of the bot. A form with such a step, or with a file upload, slider or rating step, does not run on the phone; the Hub shows that per form.
 
 ## Building a sales demo — "Erstelle mir die Demo für XY"
 

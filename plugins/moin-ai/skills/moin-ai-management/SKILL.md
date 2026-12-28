@@ -1,6 +1,6 @@
 ---
 name: moin-ai-management
-description: Manage a moinAI chatbot through the moinAI MCP server — create and configure AI agents, attach knowledge resources and webhook actions, build answer templates (product/event sliders), set up the channel use case, markdown, the website widget design and avatar, and the basic conversation elements (greeting, not understood, happy/unhappy path), design and edit forms (guided step-by-step data collection with email notification), build a complete sales demo bot for a prospect's website, test conversations in the playground, and tune agent behaviour. Use when the user asks to create a demo ("Erstelle mir die Demo für …", "Demo-Bot für …"), or when the user wants to build, configure, test, or debug a moinAI bot, mentions "moinAI", "moin.ai", "KI Agent", webhook integrations for their chatbot, forms ("Formular", callback or lead forms), asks why their bot answers (or doesn't answer) a certain way, asks about the moinAI website widget's JavaScript API, or is trying to connect an assistant to their moinAI bot in the first place.
+description: Manage a moinAI chatbot through the moinAI MCP server — create and configure AI agents, attach knowledge resources and webhook actions, build answer templates (product/event sliders), set up the channel use case, markdown, the website widget design and avatar, and the basic conversation elements (greeting, not understood, happy/unhappy path), design and edit forms (guided step-by-step data collection with email notification), edit existing editorial topics (hand-written answers and dialogs), build a complete sales demo bot for a prospect's website, test conversations in the playground, and tune agent behaviour. Use when the user asks to create a demo ("Erstelle mir die Demo für …", "Demo-Bot für …"), or when the user wants to build, configure, test, or debug a moinAI bot, mentions "moinAI", "moin.ai", "KI Agent", webhook integrations for their chatbot, forms ("Formular", callback or lead forms), editorial topics ("redaktionelles Thema", fixed answers), asks why their bot answers (or doesn't answer) a certain way, asks about the moinAI website widget's JavaScript API, or is trying to connect an assistant to their moinAI bot in the first place.
 ---
 
 # moinAI Bot Management
@@ -53,7 +53,7 @@ So on an onboarding or demo bot you build the whole configuration yourself — i
 
 **Agents (intents).** A "KI Agent" is a RAG intent: it owns knowledge resources, custom instructions, AI actions, answer templates, and a per-channel activation state.
 
-**Staged content.** Agents, actions, instructions, resources, answer templates and the basic conversation elements all land in staging, on every stage. The bot stage never changes that.
+**Staged content.** Agents, actions, instructions, resources, answer templates, editorial topics and the basic conversation elements all land in staging, on every stage. The bot stage never changes that.
 
 ## Reviewing the channel configuration
 
@@ -250,6 +250,41 @@ Steps of other kinds built in the Hub (file upload, slider, rating) appear in `f
 - Forms are not deleted here. Deleting removes the form on live at once and breaks quick replies that point to it, so it stays in the Hub.
 - A bot with several channels keeps one copy of the form per channel. Pass `channelId` to edit another channel's copy. "No own copy" means the form has to be opened for that channel in the Hub once.
 - To start a form from the conversation, add a quick reply to it, for example in `not_understood` via `basic_cx_update`. Switching a form on for phone calls is done in the Hub (Voice settings). All step kinds above run on the phone, except `validated` steps that use a custom RegExp of the bot. A form with such a step, or with a file upload, slider or rating step, does not run on the phone; the Hub shows that per form.
+
+## Editorial topics — `topic_list`, `topic_get`, `topic_update`, `topic_step_*`, `topic_changelog`, `topic_restore`
+
+An editorial topic (Hub: "redaktionelles Thema") answers with fixed, hand-written messages instead of an AI-generated answer, and can go on with questions and further answers. Bots built before AI agents often consist mostly of them. These tools change **existing** topics: wording, links, questions and the flow behind the answer. New topics are created in the Hub; for new subjects an AI agent is usually the better choice.
+
+**Model.** A topic starts with its answer (`messages`). `confirmQuestion` is what the bot asks first when it is not sure this topic was meant. `next` says what follows the answer: a step id, `feedback` (the bot asks whether the answer helped) or `end`.
+
+| `kind` | Does | Can be followed by |
+|---|---|---|
+| the topic's answer (`start`) | sends the messages | `choice`, `yes_no`, `forward` |
+| `answer` | sends messages | any step, or another topic, AI agent or form by its identifier |
+| `choice` | question with answer buttons; each answer leads to its own step | `answer`, `forward` |
+| `yes_no` | yes/no question | `answer`, `forward` |
+| `forward` | asks whether the visitor wants another topic, AI agent or form (`topic`); yes leads there, no to the feedback question | nothing, it ends the path |
+
+A question cannot follow another question directly: put an `answer` step in between. Topics only lead forward, loops are refused.
+
+**Workflow.**
+1. Find the topic with `topic_list` (`query` searches name, identifier and description), then read it with `topic_get`. Message and step ids come from there.
+2. Change it:
+   - `topic_update`: the answer, the `confirmQuestion` and what follows the answer.
+   - `topic_step_add`: a new step after `start` or a step id; after a question, `afterChoice` (1-based) says which answer it follows. It takes over where that answer led. A `forward` step cannot, because it ends the path.
+   - `topic_step_update`: name, messages, question, answers and links. Labels on all `choices` replace the list of answers: an answer whose label stays keeps its link, renamed answers keep theirs by position. Choices without labels only move links.
+   - `topic_step_remove`: takes a step out and reconnects what led to it. If its answers lead to different places, pass `next`.
+3. `messages` is always the full new list in order. An entry with only an `id` stays as it is, one without `id` is new, and texts left out are removed. Entries with `editable: false` (images, videos, sliders) must stay in the list; they are changed in the Hub.
+4. Test in the Hub preview of the staging bot. `ai_playground_test` does not play editorial answers.
+
+**Steps that would get lost.** If a change leaves steps nothing leads to, the tool refuses and names them. Link them elsewhere, or tell the user which steps would be deleted and pass `removeUnreachable: true` once they agree.
+
+**Changelog.** Works as for forms: every write stores a version (comment `MCP: …`), `topic_changelog` lists the versions and shows one with `entryId`, `topic_restore` brings one back on staging. Read the version and tell the user what will change before you restore. The topic's status stays as it is.
+
+**Limits.**
+- Creating, deleting, renaming and activating topics, the description and the conversion measurement stay in the Hub. They have no staging copy and take effect on live at once.
+- A topic that measures conversions (`measurement: "conversion"`) ends with `end`; it has no feedback question.
+- A bot with several channels can hold one copy of a topic per channel. Pass `channelId` to edit another channel's copy. "No own copy" means the copy has to be created for that channel in the Hub first.
 
 ## Building a sales demo — "Erstelle mir die Demo für XY"
 

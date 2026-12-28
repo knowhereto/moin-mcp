@@ -265,6 +265,8 @@ An editorial topic (Hub: "redaktionelles Thema") answers with fixed, hand-writte
 | `yes_no` | yes/no question | `answer`, `forward` |
 | `forward` | asks whether the visitor wants another topic, AI agent or form (`topic`); yes leads there, no to the feedback question | nothing, it ends the path |
 
+**Forwarding to an AI agent.** The agent answers the visitor's last message, which is the label of the button they clicked. With the default label "Ja" it finds no knowledge and the bot answers "not understood". Write the `yes` label of such a `forward` step as a full question ("Wo kann ich parken?").
+
 A question cannot follow another question directly: put an `answer` step in between. Topics only lead forward, loops are refused.
 
 **Workflow.**

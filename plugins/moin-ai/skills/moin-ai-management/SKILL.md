@@ -230,14 +230,15 @@ Steps of other kinds built in the Hub (file upload, slider, rating) appear in `f
 3. To change a form, read it with `form_get` first. Step ids come from there.
    - `form_step_add` inserts after a step (`after: "start"` = first step). After a choice, yes/no or condition step, `afterChoice` (1-based) says which answer or condition it follows.
    - `form_step_update` changes texts, the variable or answers. Labels on all `choices` replace the answer list: an answer whose label stays keeps its link, renamed answers keep theirs by position, new answers lead to `completion` unless they carry a `next`. Choices without labels only move links. `conditions` work the same way: with an operator on each they replace the list (a condition that stays keeps its link), with `next` only they move links.
-   - `form_step_remove` takes a step out and reconnects what led to it. A step whose answers lead apart is refused: point the answers to one step first.
+   - `form_step_remove` takes a step out and reconnects what led to it. A step whose answers lead apart is refused: point the answers to one step first (`removeUnreachable: true` if that leaves steps behind).
    - `form_update` covers the name, the first step, the completion texts, the email notification (`notification: "<alias>"`, or `null` for off) and the cancel texts.
-4. Every write answers with the new state, like `form_get`, plus `warnings` (for example a step no path reaches). Fix what they name before you report done.
+4. Every write answers with the new state, like `form_get`, sometimes plus `warnings`. Fix what they name before you report done. A change that leaves a step without any path to it is refused and names the step: link it elsewhere, or ask the user and pass `removeUnreachable: true` to delete it.
+5. Messages with buttons, images or cards built in the Hub appear as `otherMessages`. The tools keep them; change them in the Hub.
 
 **Changelog.** Every write stores the saved form as a version in the form's changelog, the same history the Hub's form editor shows (comment `MCP: <tool> (<step>)`). `form_changelog` lists the versions, from the Hub and from these tools, with time, user and comment; with `entryId` it returns the form as it was in that version. Use it to answer "what changed" or to look up an earlier wording. Renaming a form writes no version.
 
 `form_restore` brings the form back to one of these versions: steps, texts, links, completion and cancel message become what the version held, and steps added since are removed. Before you restore, read the version (`form_changelog` with `entryId`) and tell the user what will change. A restore is stored as a new version itself, so it is undone by restoring the entry before it. Like every form write it changes staging only.
-5. Test in the Hub preview of the staging bot: open the chat and trigger the form. `ai_playground_test` does not run forms.
+6. Test in the Hub preview of the staging bot: open the chat and trigger the form. `ai_playground_test` does not run forms.
 
 **Writing good forms.**
 - Ask one thing per step and say why you need it when that is not obvious. Keep forms short; every extra step loses people.

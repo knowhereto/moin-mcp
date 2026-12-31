@@ -101,10 +101,11 @@ cp -r moin-mcp/plugins/moin-ai/skills/moin-ai-management ~/.claude/skills/
 | Answer templates | `ai_template_list/create/update/delete` — card sliders (products, events) and link buttons |
 | Basic conversation elements | `basic_cx_get/update` — greeting, not understood, happy/unhappy path, rating, thanks |
 | Forms | `form_list/get/create/update`, `form_step_add/update/remove`, `form_changelog`, `form_restore` — guided data collection with validated inputs, branching by answer or condition, and email notification at the end ; every change is stored as a version in the form's changelog and can be restored (live chat handover and deleting stay in the Hub) |
+| Editorial topics | `topic_list/get/update`, `topic_step_add/update/remove`, `topic_changelog`, `topic_restore` — edit existing topics with hand-written answers: messages, link buttons, questions and the flow behind them; every change is stored as a version and can be restored (creating, deleting and activating stay in the Hub) |
 | Website & PDF resources | `ai_agent_resources`, `ai_resource_add/update/set_connection` |
 | Testing & tuning | `ai_playground_test`, `ai_feedback_intent`, `ai_feedback_answer` |
 
-Content (agents, actions, instructions, knowledge, answer templates, conversation elements, forms) is always written to the **staging** environment. Publishing it to live is not possible via MCP — it becomes effective in production only through the content deployment in the moinAI Hub.
+Content (agents, actions, instructions, knowledge, answer templates, conversation elements, forms, editorial topics) is always written to the **staging** environment. Publishing it to live is not possible via MCP — it becomes effective in production only through the content deployment in the moinAI Hub.
 
 Channel use case, markdown and the website widget have no staging environment; a change is live immediately. MCP therefore only changes them while the bot is not productive yet: on bots in the stage **onboarding** (Hub login as Owner/Editor) or **demo** (admin login). On productive bots these tools refuse and the change is made in the Hub.
 

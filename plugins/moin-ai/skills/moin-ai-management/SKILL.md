@@ -1,6 +1,6 @@
 ---
 name: moin-ai-management
-description: Manage a moinAI chatbot through the moinAI MCP server — create and configure AI agents, attach knowledge resources and webhook actions, build answer templates (product/event sliders), set up the channel use case, markdown, the website widget design and avatar, and the basic conversation elements (greeting, not understood, happy/unhappy path), build a complete sales demo bot for a prospect's website, test conversations in the playground, and tune agent behaviour. Use when the user asks to create a demo ("Erstelle mir die Demo für …", "Demo-Bot für …"), or when the user wants to build, configure, test, or debug a moinAI bot, mentions "moinAI", "moin.ai", "KI Agent", webhook integrations for their chatbot, asks why their bot answers (or doesn't answer) a certain way, asks about the moinAI website widget's JavaScript API, or is trying to connect an assistant to their moinAI bot in the first place.
+description: Manage a moinAI chatbot through the moinAI MCP server — create and configure AI agents, attach knowledge resources and webhook actions, build answer templates (product/event sliders, cards with an own layout such as weather or order status), set up the channel use case, markdown, the website widget design and avatar, and the basic conversation elements (greeting, not understood, happy/unhappy path), build a complete sales demo bot for a prospect's website, test conversations in the playground, and tune agent behaviour. Use when the user asks to create a demo ("Erstelle mir die Demo für …", "Demo-Bot für …"), or when the user wants to build, configure, test, or debug a moinAI bot, mentions "moinAI", "moin.ai", "KI Agent", webhook integrations for their chatbot, asks why their bot answers (or doesn't answer) a certain way, asks about the moinAI website widget's JavaScript API, or is trying to connect an assistant to their moinAI bot in the first place.
 ---
 
 # moinAI Bot Management
@@ -127,6 +127,15 @@ The example assumes a shop whose product pages carry per-product OG images and w
 - **Button titles** are short and self-explanatory (around 50 characters at most), e.g. "Zum Produkt", "Tickets kaufen" — not "Mehr".
 - **Keep result lists small.** Ten cards at most, and three to five usually read best; the output varies between runs, so a template is the wrong place for content that must be complete or identical every time — that belongs in editorial content.
 - `fillMode: "action"` with `actionBinding` renders the cards deterministically from an AI action's response (e.g. a product search API) instead of having the AI write them.
+
+### Cards with your own layout
+
+When the answer is a few values that belong together (weather, order status, opening hours, key figures), or the agent needs one to three values from the user before it can answer, a slider is the wrong format. `type: "a2ui"` renders a card with a layout you define: texts, icons, images, badges, tables, timelines, charts, tabs, and simple inputs.
+
+- **Read [references/card-templates.md](references/card-templates.md) before you create or change one.** It has all components with their properties, the binding syntax and complete examples. Do not guess property names: the server rejects a layout with an unknown one.
+- **Only if the server supports it:** `ai_template_create` must list `a2ui` as a `type`. If not, use a slider, buttons or text.
+- **Inputs are for a short question, not for a process.** Bookings, requests and anything a team has to receive belong in a form.
+- **Website widget and API channels only.** Other channels answer in text.
 
 ### Card images: display mode and source
 

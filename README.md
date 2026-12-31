@@ -98,7 +98,7 @@ cp -r moin-mcp/plugins/moin-ai/skills/moin-ai-management ~/.claude/skills/
 | Webhook integrations | `webhook_list/get/create/update/delete/test` |
 | AI agents | `ai_agent_list/create/set_status`, `ai_agent_get/set_instructions` |
 | AI actions | `ai_action_add_webhook/update_webhook/remove` |
-| Answer templates | `ai_template_list/create/update/delete` — card sliders (products, events) and link buttons |
+| Answer templates | `ai_template_list/create/update/delete` — card sliders (products, events), link buttons and cards with your own layout (weather, order status, a short question) |
 | Basic conversation elements | `basic_cx_get/update` — greeting, not understood, happy/unhappy path, rating, thanks |
 | Website & PDF resources | `ai_agent_resources`, `ai_resource_add/update/set_connection` |
 | Testing & tuning | `ai_playground_test`, `ai_feedback_intent`, `ai_feedback_answer` |
